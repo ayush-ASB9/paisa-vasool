@@ -11,196 +11,217 @@
 </head>
 <body>
 
-<header class="top">
-  <div class="top-in">
-    <a class="brand" href="./" aria-label="DealCheck home">
-      <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
-        <path d="M4.4 4.4h9.4a2 2 0 0 1 1.42.59l11.8 11.8a2 2 0 0 1 0 2.82l-6.6 6.6a2 2 0 0 1-2.82 0L5 14.61A2 2 0 0 1 4.4 13.2z"
-              fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" />
-        <circle cx="10.6" cy="10.6" r="1.95" fill="currentColor" />
-        <path d="M16 11.2v9M12.4 16.8l3.6 3.6 3.6-3.6" fill="none" stroke="currentColor"
-              stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <span class="wordmark">DealCheck</span>
-    </a>
-    <p class="tagline">What an offer really costs.</p>
-    <p class="top-note">no login &middot; works offline</p>
-  </div>
-</header>
+<div class="sheet">
 
-<main class="shell">
-  <div class="main">
+  <header class="masthead">
+    <div class="mast-top">
+      <a class="brand" href="./" aria-label="DealCheck home">
+        <svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4.4 4.4h9.4a2 2 0 0 1 1.42.59l11.8 11.8a2 2 0 0 1 0 2.82l-6.6 6.6a2 2 0 0 1-2.82 0L5 14.61A2 2 0 0 1 4.4 13.2z"
+                fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" />
+          <circle cx="10.6" cy="10.6" r="1.95" fill="currentColor" />
+          <path d="M16 11.2v9M12.4 16.8l3.6 3.6 3.6-3.6" fill="none" stroke="currentColor"
+                stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="wordmark">DealCheck</span>
+      </a>
+      <p class="mast-note">A school commerce project</p>
+    </div>
+    <div class="rule-double" aria-hidden="true"></div>
+    <div class="mast-meta">
+      <span>Unit price</span>
+      <span>Shop offers</span>
+      <span>Shrinkflation</span>
+      <span class="mast-right">No login &middot; Works offline</span>
+    </div>
+  </header>
 
-    <section class="sec">
-      <div class="sec-head">
-        <span class="eyebrow">Step one</span>
-        <h2>Two packs, same shelf</h2>
-        <p class="lede">Put each pack in its own column. Every offer becomes a price per 100&nbsp;g, so a &ldquo;50% off&rdquo; tag can be compared honestly with &ldquo;buy 2 get 1 free&rdquo;.</p>
-      </div>
+  <main class="shell">
+    <div class="main">
 
-      <div class="presets" id="presets">
-        <span class="presets-label">Typical shelves</span>
-        <button class="chip" type="button" data-preset="rice">Rice</button>
-        <button class="chip" type="button" data-preset="atta">Atta</button>
-        <button class="chip" type="button" data-preset="milk">Milk</button>
-        <button class="chip" type="button" data-preset="oil">Oil</button>
-        <button class="chip" type="button" data-preset="detergent">Detergent</button>
-        <button class="chip" type="button" data-preset="biscuits">Biscuits</button>
-      </div>
-
-      <div class="offers" id="offers">
-
-        <article class="offer" data-side="a">
-          <div class="offer-top">
-            <span class="slot">A</span>
-            <input class="name" type="text" data-k="name" placeholder="Product name" autocomplete="off" />
-          </div>
-          <div class="fields">
-            <label class="f f-pack"><span>Pack</span>
-              <div class="combo">
-                <input class="num" type="number" data-k="size" placeholder="1000" min="0" step="any" inputmode="decimal" />
-                <select data-k="unit">
-                  <option value="g">g</option>
-                  <option value="ml">ml</option>
-                  <option value="pc">pcs</option>
-                </select>
-              </div>
-            </label>
-            <label class="f"><span>Price ₹</span>
-              <input class="num" type="number" data-k="mrp" placeholder="120" min="0" step="any" inputmode="decimal" />
-            </label>
-            <label class="f f-qty"><span>Qty</span>
-              <input class="num" type="number" data-k="qty" value="1" min="1" step="1" inputmode="numeric" />
-            </label>
-          </div>
-          <label class="f"><span>Offer</span>
-            <select data-k="type">
-              <option value="none">no offer, full price</option>
-              <option value="pct">% off</option>
-              <option value="flat">₹ off the bill</option>
-              <option value="bxgy">buy X get Y free</option>
-              <option value="second">% off the 2nd item</option>
-            </select>
-          </label>
-          <div class="extra" data-for="pct">
-            <label class="f"><span>Discount %</span><input class="num" type="number" data-k="pct" value="20" min="0" max="100" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="extra" data-for="flat">
-            <label class="f"><span>₹ off</span><input class="num" type="number" data-k="flat" value="20" min="0" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="extra" data-for="bxgy">
-            <div class="row2">
-              <label class="f"><span>Buy</span><input class="num" type="number" data-k="buyX" value="2" min="1" step="1" inputmode="numeric" /></label>
-              <label class="f"><span>Get free</span><input class="num" type="number" data-k="getY" value="1" min="0" step="1" inputmode="numeric" /></label>
-            </div>
-          </div>
-          <div class="extra" data-for="second">
-            <label class="f"><span>Discount on the 2nd item %</span><input class="num" type="number" data-k="secondPct" value="50" min="0" max="100" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="offer-out" data-out="a"></div>
-        </article>
-
-        <article class="offer" data-side="b">
-          <div class="offer-top">
-            <span class="slot">B</span>
-            <input class="name" type="text" data-k="name" placeholder="Product name" autocomplete="off" />
-          </div>
-          <div class="fields">
-            <label class="f f-pack"><span>Pack</span>
-              <div class="combo">
-                <input class="num" type="number" data-k="size" placeholder="5000" min="0" step="any" inputmode="decimal" />
-                <select data-k="unit">
-                  <option value="g">g</option>
-                  <option value="ml">ml</option>
-                  <option value="pc">pcs</option>
-                </select>
-              </div>
-            </label>
-            <label class="f"><span>Price ₹</span>
-              <input class="num" type="number" data-k="mrp" placeholder="520" min="0" step="any" inputmode="decimal" />
-            </label>
-            <label class="f f-qty"><span>Qty</span>
-              <input class="num" type="number" data-k="qty" value="1" min="1" step="1" inputmode="numeric" />
-            </label>
-          </div>
-          <label class="f"><span>Offer</span>
-            <select data-k="type">
-              <option value="none">no offer, full price</option>
-              <option value="pct">% off</option>
-              <option value="flat">₹ off the bill</option>
-              <option value="bxgy">buy X get Y free</option>
-              <option value="second">% off the 2nd item</option>
-            </select>
-          </label>
-          <div class="extra" data-for="pct">
-            <label class="f"><span>Discount %</span><input class="num" type="number" data-k="pct" value="20" min="0" max="100" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="extra" data-for="flat">
-            <label class="f"><span>₹ off</span><input class="num" type="number" data-k="flat" value="20" min="0" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="extra" data-for="bxgy">
-            <div class="row2">
-              <label class="f"><span>Buy</span><input class="num" type="number" data-k="buyX" value="2" min="1" step="1" inputmode="numeric" /></label>
-              <label class="f"><span>Get free</span><input class="num" type="number" data-k="getY" value="1" min="0" step="1" inputmode="numeric" /></label>
-            </div>
-          </div>
-          <div class="extra" data-for="second">
-            <label class="f"><span>Discount on the 2nd item %</span><input class="num" type="number" data-k="secondPct" value="50" min="0" max="100" step="any" inputmode="decimal" /></label>
-          </div>
-          <div class="offer-out" data-out="b"></div>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="sec">
-      <div class="sec-head">
-        <span class="eyebrow">Step two</span>
-        <h2>Same price, smaller pack</h2>
-        <p class="lede">The quiet one. The pack shrinks, the price stays, and nobody puts a sticker on it.</p>
-      </div>
-      <div class="shrink">
-        <div class="shrink-side">
-          <span class="pill old">Before</span>
-          <div class="row2">
-            <label class="f"><span>Pack size</span><input class="num" type="number" id="oldSize" value="500" min="0" step="any" inputmode="decimal" /></label>
-            <label class="f"><span>Price ₹</span><input class="num" type="number" id="oldPrice" value="50" min="0" step="any" inputmode="decimal" /></label>
+      <section class="sec">
+        <div class="sec-head">
+          <div class="sec-num">01</div>
+          <div class="sec-text">
+            <h2>Two packs, same shelf</h2>
+            <p class="lede">Put each pack in its own column. Every offer is turned into a price per 100&nbsp;g, so a &ldquo;50% off&rdquo; tag can be compared honestly with &ldquo;buy 2 get 1 free&rdquo;.</p>
           </div>
         </div>
-        <div class="shrink-side">
-          <span class="pill new">Now</span>
-          <div class="row2">
-            <label class="f"><span>Pack size</span><input class="num" type="number" id="newSize" value="450" min="0" step="any" inputmode="decimal" /></label>
-            <label class="f"><span>Price ₹</span><input class="num" type="number" id="newPrice" value="50" min="0" step="any" inputmode="decimal" /></label>
+
+        <div class="presets" id="presets">
+          <span class="presets-label">Try</span>
+          <button class="chip" type="button" data-preset="rice">Rice</button>
+          <button class="chip" type="button" data-preset="atta">Atta</button>
+          <button class="chip" type="button" data-preset="milk">Milk</button>
+          <button class="chip" type="button" data-preset="oil">Oil</button>
+          <button class="chip" type="button" data-preset="detergent">Detergent</button>
+          <button class="chip" type="button" data-preset="biscuits">Biscuits</button>
+        </div>
+
+        <div class="offers" id="offers">
+
+          <article class="offer" data-side="a">
+            <div class="offer-top">
+              <span class="slot">A</span>
+              <input class="name" type="text" data-k="name" placeholder="Product name" autocomplete="off" aria-label="Product A name" />
+            </div>
+            <div class="fields">
+              <label class="f f-pack"><span>Pack</span>
+                <div class="combo">
+                  <input class="num" type="number" data-k="size" placeholder="1000" min="0" step="any" inputmode="decimal" />
+                  <select data-k="unit" aria-label="Unit">
+                    <option value="g">g</option>
+                    <option value="ml">ml</option>
+                    <option value="pc">pcs</option>
+                  </select>
+                </div>
+              </label>
+              <label class="f"><span>Price &#8377;</span>
+                <input class="num" type="number" data-k="mrp" placeholder="120" min="0" step="any" inputmode="decimal" />
+              </label>
+              <label class="f f-qty"><span>Qty</span>
+                <input class="num" type="number" data-k="qty" value="1" min="1" step="1" inputmode="numeric" />
+              </label>
+            </div>
+            <label class="f f-offer"><span>Offer</span>
+              <select data-k="type">
+                <option value="none">no offer, full price</option>
+                <option value="pct">% off</option>
+                <option value="flat">&#8377; off the bill</option>
+                <option value="bxgy">buy X get Y free</option>
+                <option value="second">% off the 2nd item</option>
+              </select>
+            </label>
+            <div class="extra" data-for="pct">
+              <label class="f"><span>Discount %</span><input class="num" type="number" data-k="pct" value="20" min="0" max="100" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="extra" data-for="flat">
+              <label class="f"><span>&#8377; off</span><input class="num" type="number" data-k="flat" value="20" min="0" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="extra" data-for="bxgy">
+              <div class="row2">
+                <label class="f"><span>Buy</span><input class="num" type="number" data-k="buyX" value="2" min="1" step="1" inputmode="numeric" /></label>
+                <label class="f"><span>Get free</span><input class="num" type="number" data-k="getY" value="1" min="0" step="1" inputmode="numeric" /></label>
+              </div>
+            </div>
+            <div class="extra" data-for="second">
+              <label class="f"><span>% off the 2nd item</span><input class="num" type="number" data-k="secondPct" value="50" min="0" max="100" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="offer-out" data-out="a"></div>
+          </article>
+
+          <article class="offer" data-side="b">
+            <div class="offer-top">
+              <span class="slot">B</span>
+              <input class="name" type="text" data-k="name" placeholder="Product name" autocomplete="off" aria-label="Product B name" />
+            </div>
+            <div class="fields">
+              <label class="f f-pack"><span>Pack</span>
+                <div class="combo">
+                  <input class="num" type="number" data-k="size" placeholder="5000" min="0" step="any" inputmode="decimal" />
+                  <select data-k="unit" aria-label="Unit">
+                    <option value="g">g</option>
+                    <option value="ml">ml</option>
+                    <option value="pc">pcs</option>
+                  </select>
+                </div>
+              </label>
+              <label class="f"><span>Price &#8377;</span>
+                <input class="num" type="number" data-k="mrp" placeholder="520" min="0" step="any" inputmode="decimal" />
+              </label>
+              <label class="f f-qty"><span>Qty</span>
+                <input class="num" type="number" data-k="qty" value="1" min="1" step="1" inputmode="numeric" />
+              </label>
+            </div>
+            <label class="f f-offer"><span>Offer</span>
+              <select data-k="type">
+                <option value="none">no offer, full price</option>
+                <option value="pct">% off</option>
+                <option value="flat">&#8377; off the bill</option>
+                <option value="bxgy">buy X get Y free</option>
+                <option value="second">% off the 2nd item</option>
+              </select>
+            </label>
+            <div class="extra" data-for="pct">
+              <label class="f"><span>Discount %</span><input class="num" type="number" data-k="pct" value="20" min="0" max="100" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="extra" data-for="flat">
+              <label class="f"><span>&#8377; off</span><input class="num" type="number" data-k="flat" value="20" min="0" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="extra" data-for="bxgy">
+              <div class="row2">
+                <label class="f"><span>Buy</span><input class="num" type="number" data-k="buyX" value="2" min="1" step="1" inputmode="numeric" /></label>
+                <label class="f"><span>Get free</span><input class="num" type="number" data-k="getY" value="1" min="0" step="1" inputmode="numeric" /></label>
+              </div>
+            </div>
+            <div class="extra" data-for="second">
+              <label class="f"><span>% off the 2nd item</span><input class="num" type="number" data-k="secondPct" value="50" min="0" max="100" step="any" inputmode="decimal" /></label>
+            </div>
+            <div class="offer-out" data-out="b"></div>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head">
+          <div class="sec-num">02</div>
+          <div class="sec-text">
+            <h2>Same price, smaller pack</h2>
+            <p class="lede">The quiet one. The pack shrinks, the price stays, and nobody puts a sticker on it.</p>
           </div>
         </div>
+        <div class="shrink">
+          <div class="shrink-side">
+            <span class="pill old">Before</span>
+            <div class="row2">
+              <label class="f"><span>Pack size (g or ml)</span><input class="num" type="number" id="oldSize" value="500" min="0" step="any" inputmode="decimal" /></label>
+              <label class="f"><span>Price &#8377;</span><input class="num" type="number" id="oldPrice" value="50" min="0" step="any" inputmode="decimal" /></label>
+            </div>
+          </div>
+          <div class="shrink-mid" aria-hidden="true">&rarr;</div>
+          <div class="shrink-side">
+            <span class="pill new">Now</span>
+            <div class="row2">
+              <label class="f"><span>Pack size (g or ml)</span><input class="num" type="number" id="newSize" value="450" min="0" step="any" inputmode="decimal" /></label>
+              <label class="f"><span>Price &#8377;</span><input class="num" type="number" id="newPrice" value="50" min="0" step="any" inputmode="decimal" /></label>
+            </div>
+          </div>
+        </div>
+        <div id="shrinkOut" class="callout"></div>
+      </section>
+
+      <footer class="foot">
+        <p>Every number on this page is worked out in your browser. No account, no server, nothing leaves the page.</p>
+      </footer>
+
+    </div>
+
+    <aside class="rail" aria-live="polite">
+      <div class="result" id="result"></div>
+      <div class="rail-actions">
+        <button class="btn" id="share" type="button">Copy link</button>
+        <button class="btn" id="copy" type="button">Copy summary</button>
+        <button class="btn ghost" id="reset" type="button">Clear</button>
       </div>
-      <div id="shrinkOut" class="callout"></div>
-    </section>
+      <div class="mini">
+        <p class="mini-title">Reading this</p>
+        <ul class="mini-list">
+          <li><b>Unit price</b> is the number that matters, not the price on the pack.</li>
+          <li>An offer is only real if it lowers that number.</li>
+          <li>A smaller pack at the same price raises it.</li>
+        </ul>
+      </div>
+      <div class="formula">
+        <p class="formula-label">The whole idea</p>
+        <p class="formula-math">unit price = total &divide; (packs &times; size)</p>
+        <p class="formula-note">Every offer above is only a way of changing the total. Compare the number on the left and you cannot be tricked by the sticker.</p>
+      </div>
+      <p class="rail-note">The numbers update as you type.</p>
+    </aside>
+  </main>
 
-    <footer class="foot">
-      <p>Everything is calculated in your browser. No account, no server, nothing leaves the page.</p>
-    </footer>
-  </div>
-
-  <aside class="rail" aria-live="polite">
-    <div class="result" id="result"></div>
-    <div class="rail-actions">
-      <button class="btn" id="share" type="button">Copy link</button>
-      <button class="btn" id="copy" type="button">Copy summary</button>
-      <button class="btn ghost" id="reset" type="button">Clear</button>
-    </div>
-    <div class="mini">
-      <p class="mini-title">Reading this</p>
-      <ul class="mini-list">
-        <li><b>Unit price</b> is the number that matters, not the price on the pack.</li>
-        <li>An offer is only real if it lowers that number.</li>
-        <li>A smaller pack at the same price raises it.</li>
-      </ul>
-    </div>
-    <p class="rail-note">The numbers update as you type.</p>
-  </aside>
-</main>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 

@@ -20,6 +20,10 @@ Each column shows what you pay and what that works out to per unit, plus the off
 
 **2. Same price, smaller pack.** The quiet trick. Enter the old pack and price, then the new pack and price. It reports how much the pack shrank and how much more you now pay per 100 g. This is shrinkflation, and Indian shelves are full of it (500 g to 450 g at the same ₹50 is an 11.1% rise).
 
+## The layout
+
+It is built to look like a printed comparison sheet rather than an app: one sheet of paper on a darker desk, a masthead with a double rule instead of a toolbar, sections numbered 01 and 02 with their headings in a left gutter, the two packs sharing a column split by a single hairline, and the verdict set as a block of ink in the right margin. Numbers are tabular and right-aligned like a ledger; labels are small mono capitals; the only colour is one green and one red for the warning.
+
 ## The bits around it
 
 - **Typical shelves** — Rice, Atta, Milk, Oil, Detergent, Biscuits fill both columns with realistic pack sizes and prices, so the page is useful in one tap. The Detergent shelf is the good one: a 1 kg pack on "buy 2 get 1 free" beats the 4 kg pack.
@@ -41,7 +45,7 @@ Each column shows what you pay and what that works out to per unit, plus the off
 | file | what it is |
 | --- | --- |
 | `index.html` | the page (logo is an inline SVG, no image files) |
-| `styles.css` | paper/ink theme, editorial type, phone layout |
+| `styles.css` | the printed-sheet look: paper and ink, hairline rules, mono labels, serif figures, phone layout |
 | `app.js` | the UI: presets, live recalculation, share link, summary, autosave |
 | `calc.js` | all the maths, no DOM, tested in node |
 | `test/deal.test.js` | 25 checks |
