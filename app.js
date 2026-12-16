@@ -1,4 +1,4 @@
-/* DealCheck UI. All the maths lives in calc.js. */
+/* Paisa Vasool UI. All the maths lives in calc.js. */
 (function () {
   'use strict';
 
@@ -109,10 +109,47 @@
       '</div>';
   }
 
+  /* "15.4% cheaper", or "2.9x cheaper" once the gap passes 100% */
+  function gapLabel(p) {
+    if (p < 100) return pct1(p) + '% cheaper';
+    var m = Math.round((1 + p / 100) * 10) / 10;
+    return m + 'x cheaper';
+  }
+
+  /* compact verdict bar, pinned to the top of the screen on phones */
+  function renderStrip(win, w, res) {
+    var strip = $('#verdictStrip');
+    if (!strip) return;
+    var name = $('#vsName');
+    var fig = $('#vsFig');
+    var pct = $('#vsPct');
+
+    if (!win) {
+      strip.classList.add('pending');
+      var why = 'Fill in both packs';
+      if (res && res.a && res.b && res.a.unitPrice && res.b.unitPrice) {
+        why = res.a.perLabel === res.b.perLabel ? 'Same price either way' : 'Different units';
+      }
+      name.textContent = why;
+      fig.textContent = '';
+      pct.textContent = '';
+      return;
+    }
+    strip.classList.remove('pending');
+    name.textContent = win.name || 'The cheaper pack';
+    fig.textContent = money(w.unitPrice) + ' / ' + w.perLabel;
+    pct.textContent = gapLabel(res.diffPct);
+  }
+
   function renderResult(A, B, res) {
     var box = $('#result');
+    var cardA = panel('a');
+    var cardB = panel('b');
 
     if (!res.winner) {
+      if (cardA) cardA.classList.remove('loses');
+      if (cardB) cardB.classList.remove('loses');
+      renderStrip(null, null, res);
       box.className = 'result pending';
       box.innerHTML =
         '<h3 class="res-name">' + esc(res.note || 'Fill in both packs to compare.') + '</h3>' +
@@ -126,11 +163,23 @@
     var l = res.winner === 'a' ? res.b : res.a;
     var max = Math.max(w.unitPrice, l.unitPrice);
 
+    /* the losing pack gets the rubber stamp */
+    var winCard = res.winner === 'a' ? cardA : cardB;
+    var loseCard = res.winner === 'a' ? cardB : cardA;
+    if (winCard) winCard.classList.remove('loses');
+    if (loseCard) {
+      loseCard.classList.add('loses');
+      var stamp = loseCard.querySelector('.stamp');
+      if (stamp) stamp.textContent = 'Mehenga';
+    }
+
+    renderStrip(win, w, res);
+
     box.className = 'result';
     box.innerHTML =
       '<h3 class="res-name">' + esc(win.name) + '</h3>' +
       '<p class="res-fig">' + money(w.unitPrice) + ' <em>per ' + esc(w.perLabel) + '</em></p>' +
-      '<p class="res-kicker">' + pct1(res.diffPct) + '% cheaper</p>' +
+      '<p class="res-kicker">' + esc(gapLabel(res.diffPct)) + '</p>' +
       '<p class="res-sub">' + esc(lose.name) + ' works out to ' + money(l.unitPrice) +
         ' per ' + esc(l.perLabel) + '. ' +
         (Math.round(parseFloat(A.qty) || 1) !== Math.round(parseFloat(B.qty) || 1)
@@ -144,15 +193,32 @@
   }
 
   /* ---------- shrinkflation ---------- */
+  function shrinkFields() {
+    var ids = ['oldSize', 'oldPrice', 'newSize', 'newPrice'];
+    var els = ids.map(function (id) { return $('#' + id); });
+    if (els.some(function (e) { return !e; })) return null;
+    return { el: els, vals: els.map(function (e) { return e.value; }) };
+  }
+
+  function setShrink(vals) {
+    ['oldSize', 'oldPrice', 'newSize', 'newPrice'].forEach(function (id, i) {
+      var el = $('#' + id);
+      if (el && vals && vals[i] !== undefined && vals[i] !== null) el.value = vals[i];
+    });
+  }
+
   function renderShrink() {
     var out = $('#shrinkOut');
+    if (!out) return;
     out.className = 'callout';
 
+    var f = shrinkFields();
+    if (!f) return;
     var s = Deal.shrinkflation({
-      oldSize: $('#oldSize').value,
-      oldPrice: $('#oldPrice').value,
-      newSize: $('#newSize').value,
-      newPrice: $('#newPrice').value
+      oldSize: f.vals[0],
+      oldPrice: f.vals[1],
+      newSize: f.vals[2],
+      newPrice: f.vals[3]
     });
 
     if (!s) {
@@ -200,7 +266,8 @@
 
   /* ---------- state: save, restore, share ---------- */
   function compact() {
-    var out = { o: [$('#oldSize').value, $('#oldPrice').value, $('#newSize').value, $('#newPrice').value] };
+    var f = shrinkFields();
+    var out = { o: f ? f.vals : [] };
     SIDES.forEach(function (side) {
       var o = readOffer(side);
       out[side] = SHARE.map(function (k) { return o[k]; });
@@ -217,12 +284,7 @@
       SHARE.forEach(function (k, i) { data[k] = arr[i]; });
       setOffer(side, data);
     });
-    if (Array.isArray(s.o)) {
-      $('#oldSize').value = s.o[0] || '';
-      $('#oldPrice').value = s.o[1] || '';
-      $('#newSize').value = s.o[2] || '';
-      $('#newPrice').value = s.o[3] || '';
-    }
+    if (Array.isArray(s.o)) setShrink(s.o);
     return true;
   }
 
@@ -252,6 +314,185 @@
       if (raw) { if (applyCompact(JSON.parse(raw))) return; }
     } catch (e) { /* ignore */ }
     loadPreset('rice');
+  }
+
+  /* ---------- camera: read a packet on the phone ----------
+     Tesseract.js is the whole OCR engine shipped as WebAssembly, so this needs
+     no API key, no server, no account. The photo never leaves the browser; the
+     only thing downloaded is the engine itself, once, and cached. */
+
+  var OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+  var ocrLoader = null;
+  var ocrWorker = null;
+  var ocrProgress = function () {};
+
+  function loadOcr() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (ocrLoader) return ocrLoader;
+    ocrLoader = new Promise(function (resolve, reject) {
+      var tag = document.createElement('script');
+      tag.src = OCR_CDN;
+      tag.onload = function () {
+        window.Tesseract ? resolve(window.Tesseract) : reject(new Error('engine'));
+      };
+      tag.onerror = function () { reject(new Error('offline')); };
+      document.head.appendChild(tag);
+    });
+    return ocrLoader;
+  }
+
+  function getWorker() {
+    if (ocrWorker) return ocrWorker;
+    ocrWorker = loadOcr().then(function (T) {
+      return T.createWorker('eng', 1, { logger: function (m) { ocrProgress(m); } });
+    });
+    return ocrWorker;
+  }
+
+  /* pull the two numbers that matter out of whatever the camera saw */
+  function readPack(raw) {
+    var t = ' ' + String(raw || '').toUpperCase().replace(/\|/g, ' ').replace(/\s+/g, ' ') + ' ';
+
+    var price = null;
+    var pm = /(?:MRP|M\.R\.P|RS\.?|INR|\u20B9)\s*[:.\-]?\s*(?:\u20B9|RS\.?|INR)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/.exec(t);
+    if (pm) price = parseFloat(pm[1].replace(/,/g, ''));
+
+    var size = null;
+    var unit = null;
+    var sm = /([0-9]+(?:[.,][0-9]+)?)\s*(KGS?|KILOS?|GMS?|GM|G|ML|LTRS?|LITRES?|LITRE|L|PCS|PIECES|N)\b/.exec(t);
+    if (sm) {
+      size = parseFloat(sm[1].replace(',', '.'));
+      var u = sm[2];
+      if (u === 'KG' || u === 'KGS' || u === 'KILO' || u === 'KILOS') { size = size * 1000; unit = 'g'; }
+      else if (u === 'L' || u === 'LTR' || u === 'LTRS' || u === 'LITRE' || u === 'LITRES') { size = size * 1000; unit = 'ml'; }
+      else if (u === 'ML') { unit = 'ml'; }
+      else if (u === 'PCS' || u === 'PIECE' || u === 'PIECES' || u === 'N') { unit = 'pc'; }
+      else { unit = 'g'; }
+    }
+
+    var offer = null;
+    var bx = /BUY\s*([0-9])\s*GET\s*([0-9])\s*FREE/.exec(t);
+    if (bx) {
+      offer = { type: 'bxgy', buyX: parseInt(bx[1], 10) || 2, getY: parseInt(bx[2], 10) || 1 };
+    } else {
+      var pc = /([0-9]{1,2})\s*%\s*(?:OFF|DISCOUNT)/.exec(t);
+      if (pc) offer = { type: 'pct', pct: parseInt(pc[1], 10) };
+    }
+
+    if (price !== null && !(price >= 1 && price <= 1000000)) price = null;
+    if (size !== null && !(size > 0 && size <= 1000000)) size = null;
+    if (!price || !size) {
+      var loose = t.match(/[0-9]+(?:\.[0-9]{1,2})?/g) || [];
+      for (var i = 0; i < loose.length && !price; i++) {
+        var v = parseFloat(loose[i]);
+        if (v >= 1 && v <= 100000) price = v;
+      }
+    }
+    return { price: price, size: size, unit: unit, offer: offer, firm: !!pm };
+  }
+
+  /* one pack can need two or three photos: the front, the MRP box, the offer
+     board. Take what each one gave and keep the best of it. */
+  function mergeReads(list) {
+    var out = { price: null, size: null, unit: null, offer: null, firm: false };
+    list.forEach(function (r) {
+      if (!r) return;
+      if (r.price && (!out.price || (r.firm && !out.firm))) {
+        out.price = r.price;
+        out.firm = r.firm;
+      }
+      if (r.size && !out.size) { out.size = r.size; out.unit = r.unit; }
+      if (r.offer && !out.offer) out.offer = r.offer;
+    });
+    return out;
+  }
+
+  var photoCount = { a: 0, b: 0 };
+
+  function wireScan() {
+    $$('input[data-scan]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(input.files || []).slice(0, 4);
+        if (!files.length) return;
+
+        var side = input.getAttribute('data-scan');
+        var wrap = input.closest('.scan');
+        var txt = $('.scan-txt', wrap);
+        var reads = [];
+
+        wrap.classList.remove('done');
+        wrap.classList.add('working');
+
+        /* a pack often needs two photos: the front panel and the offer board */
+        var chain = Promise.resolve();
+        files.forEach(function (file, i) {
+          chain = chain.then(function () {
+            txt.textContent = files.length > 1
+              ? 'Reading photo ' + (i + 1) + ' of ' + files.length + '...'
+              : 'Reading the pack...';
+            ocrProgress = function (m) {
+              if (m && m.status === 'recognizing text') {
+                txt.textContent = (files.length > 1 ? 'Photo ' + (i + 1) + '/' + files.length + ' · ' : '') +
+                  Math.round((m.progress || 0) * 100) + '%';
+              }
+            };
+            return getWorker()
+              .then(function (w) { return w.recognize(file); })
+              .then(function (res) { reads.push(readPack(res && res.data && res.data.text)); });
+          });
+        });
+
+        chain.then(function () {
+          var m = mergeReads(reads);
+          var filled = [];
+
+          if (m.size) {
+            field(side, 'size').value = m.size;
+            if (m.unit) field(side, 'unit').value = m.unit;
+            filled.push(m.size + ' ' + (m.unit || 'g'));
+          }
+          if (m.price) {
+            field(side, 'mrp').value = m.price;
+            filled.push(money(m.price));
+          }
+          if (m.offer) {
+            field(side, 'type').value = m.offer.type;
+            if (m.offer.type === 'bxgy') {
+              field(side, 'buyX').value = m.offer.buyX;
+              field(side, 'getY').value = m.offer.getY;
+              filled.push('buy ' + m.offer.buyX + ' get ' + m.offer.getY);
+            } else if (m.offer.type === 'pct') {
+              field(side, 'pct').value = m.offer.pct;
+              filled.push(m.offer.pct + '% off');
+            }
+          }
+
+          render();
+          save();
+          wrap.classList.remove('working');
+
+          if (filled.length) {
+            photoCount[side] += files.length;
+            var n = photoCount[side];
+            wrap.classList.add('done');
+            txt.textContent = filled.slice(0, 2).join(' · ') + ' · ' + n + (n === 1 ? ' photo' : ' photos');
+            wrap.setAttribute('title', 'Read from ' + n + ' photo' + (n === 1 ? '' : 's') + '. Tap to add another.');
+            toast('Filled from the packet, check the numbers');
+          } else {
+            txt.textContent = 'Could not read it · tap to try again';
+            toast('Nothing readable in that photo, type it in');
+          }
+          input.value = '';
+        }).catch(function (err) {
+          wrap.classList.remove('working', 'done');
+          txt.textContent = '\u25C9 Scan pack ' + side.toUpperCase();
+          toast(err && err.message === 'offline'
+            ? 'The scanner needs internet the first time it runs'
+            : 'Scanner failed, type the numbers in');
+          input.value = '';
+        });
+      });
+    });
   }
 
   /* ---------- actions ---------- */
@@ -297,7 +538,7 @@
     var A = readOffer('a'), B = readOffer('b');
     var ra = Deal.summarise(A), rb = Deal.summarise(B);
     var res = Deal.compare(A, B);
-    var lines = ['DealCheck'];
+    var lines = ['Paisa Vasool'];
 
     SIDES.forEach(function (side) {
       var o = side === 'a' ? A : B;
@@ -318,15 +559,16 @@
       var win = res.winner === 'a' ? A : B;
       var lose = res.winner === 'a' ? B : A;
       lines.push('Cheaper: ' + (win.name || 'offer ' + res.winner.toUpperCase()) +
-        ', ' + pct1(res.diffPct) + '% less per unit than ' + (lose.name || 'the other pack') + '.');
+        ', ' + gapLabel(res.diffPct) + ' per unit than ' + (lose.name || 'the other pack') + '.');
     } else if (res.note) {
       lines.push(res.note);
     }
 
-    var s = Deal.shrinkflation({
-      oldSize: $('#oldSize').value, oldPrice: $('#oldPrice').value,
-      newSize: $('#newSize').value, newPrice: $('#newPrice').value
-    });
+    var sf = shrinkFields();
+    var s = sf ? Deal.shrinkflation({
+      oldSize: sf.vals[0], oldPrice: sf.vals[1],
+      newSize: sf.vals[2], newPrice: sf.vals[3]
+    }) : null;
     if (s && s.oldPer && s.newPer) {
       lines.push('Shrinkflation check: ' + money(s.oldPer * 100) + ' per 100 g before, ' +
         money(s.newPer * 100) + ' now.' + (s.priceChange > 0.05 ? ' That is ' + pct1(s.priceChange) + '% more per unit.' : ''));
@@ -340,20 +582,14 @@
     if (!p) return;
     setOffer('a', p.a);
     setOffer('b', p.b);
-    $('#oldSize').value = 500;
-    $('#oldPrice').value = 50;
-    $('#newSize').value = 450;
-    $('#newPrice').value = 50;
+    setShrink([500, 50, 450, 50]);
     render();
     save();
   }
 
   function clearAll() {
     SIDES.forEach(clearOffer);
-    $('#oldSize').value = '';
-    $('#oldPrice').value = '';
-    $('#newSize').value = '';
-    $('#newPrice').value = '';
+    setShrink(['', '', '', '']);
     render();
     save();
     toast('Cleared');
@@ -386,6 +622,7 @@
   });
 
   $('#reset').addEventListener('click', clearAll);
+  wireScan();
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
