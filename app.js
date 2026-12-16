@@ -702,4 +702,13 @@
 
   restore();
   render();
+
+  /* Install it once and it opens with no signal at all. This is a no-op on a
+     host that sandboxes every page (mine does), and works on a normal static
+     host like Vercel. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* sandboxed host */ });
+    });
+  }
 })();
