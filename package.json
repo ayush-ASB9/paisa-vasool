@@ -1,0 +1,26 @@
+{
+  "name": "paisa-vasool",
+  "version": "1.0.0",
+  "description": "Two packs on one shelf. One of them is lying about how cheap it is.",
+  "main": "app.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/deal.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ayush-ASB9/paisa-vasool.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ayush-ASB9/paisa-vasool/issues"
+  },
+  "homepage": "https://github.com/ayush-ASB9/paisa-vasool#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
