@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DealCheck, what an offer really costs</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="brand">
+      <div class="mark">DC</div>
+      <div>
+        <h1>DealCheck</h1>
+        <p class="sub">50% off what? Buy 2 get 1 free is 33% off, not 50. Check before you pick the pack.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button id="example" class="ghost" type="button">Load an example</button>
+      <button id="reset" class="ghost" type="button">Clear</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="step">1</span> Two offers, same shelf</h2>
+    <p class="hint">Fill one column per pack. The tool converts every offer to a price per 100 g (or per piece) so the comparison is fair.</p>
+
+    <div class="offers" id="offers">
+
+      <div class="offer" data-side="a">
+        <div class="offer-head"><span class="tag">Offer A</span></div>
+        <label>Product <input type="text" data-k="name" value="Basmati rice 1 kg" /></label>
+        <div class="row2">
+          <label>Pack size <input type="number" class="num" data-k="size" value="1000" min="0" step="any" /></label>
+          <label>Unit
+            <select data-k="unit">
+              <option value="g" selected>g</option>
+              <option value="ml">ml</option>
+              <option value="pc">pieces</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Price on the pack (₹) <input type="number" class="num" data-k="mrp" value="120" min="0" step="any" /></label>
+          <label>How many packs <input type="number" class="num" data-k="qty" value="1" min="1" step="1" /></label>
+        </div>
+        <label>Offer
+          <select data-k="type">
+            <option value="none">no offer, full price</option>
+            <option value="pct">% off</option>
+            <option value="flat">₹ off the bill</option>
+            <option value="bxgy">buy X get Y free</option>
+            <option value="second">% off the 2nd item</option>
+          </select>
+        </label>
+        <div class="extra" data-for="pct">
+          <label>Discount % <input type="number" class="num" data-k="pct" value="20" min="0" max="100" step="any" /></label>
+        </div>
+        <div class="extra" data-for="flat">
+          <label>₹ off <input type="number" class="num" data-k="flat" value="20" min="0" step="any" /></label>
+        </div>
+        <div class="extra" data-for="bxgy">
+          <div class="row2">
+            <label>Buy <input type="number" class="num" data-k="buyX" value="2" min="1" step="1" /></label>
+            <label>Get free <input type="number" class="num" data-k="getY" value="1" min="0" step="1" /></label>
+          </div>
+        </div>
+        <div class="extra" data-for="second">
+          <label>Discount on the 2nd item % <input type="number" class="num" data-k="secondPct" value="50" min="0" max="100" step="any" /></label>
+        </div>
+        <p class="offer-out" data-out="a"></p>
+      </div>
+
+      <div class="offer" data-side="b">
+        <div class="offer-head"><span class="tag">Offer B</span></div>
+        <label>Product <input type="text" data-k="name" value="Basmati rice 5 kg" /></label>
+        <div class="row2">
+          <label>Pack size <input type="number" class="num" data-k="size" value="5000" min="0" step="any" /></label>
+          <label>Unit
+            <select data-k="unit">
+              <option value="g" selected>g</option>
+              <option value="ml">ml</option>
+              <option value="pc">pieces</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Price on the pack (₹) <input type="number" class="num" data-k="mrp" value="520" min="0" step="any" /></label>
+          <label>How many packs <input type="number" class="num" data-k="qty" value="1" min="1" step="1" /></label>
+        </div>
+        <label>Offer
+          <select data-k="type">
+            <option value="none">no offer, full price</option>
+            <option value="pct">% off</option>
+            <option value="flat">₹ off the bill</option>
+            <option value="bxgy">buy X get Y free</option>
+            <option value="second">% off the 2nd item</option>
+          </select>
+        </label>
+        <div class="extra" data-for="pct">
+          <label>Discount % <input type="number" class="num" data-k="pct" value="20" min="0" max="100" step="any" /></label>
+        </div>
+        <div class="extra" data-for="flat">
+          <label>₹ off <input type="number" class="num" data-k="flat" value="20" min="0" step="any" /></label>
+        </div>
+        <div class="extra" data-for="bxgy">
+          <div class="row2">
+            <label>Buy <input type="number" class="num" data-k="buyX" value="2" min="1" step="1" /></label>
+            <label>Get free <input type="number" class="num" data-k="getY" value="1" min="0" step="1" /></label>
+          </div>
+        </div>
+        <div class="extra" data-for="second">
+          <label>Discount on the 2nd item % <input type="number" class="num" data-k="secondPct" value="50" min="0" max="100" step="any" /></label>
+        </div>
+        <p class="offer-out" data-out="b"></p>
+      </div>
+
+    </div>
+
+    <div id="verdict" class="verdict"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> Same price, smaller pack</h2>
+    <p class="hint">The quiet one. The pack shrinks, the price stays, nobody announces it.</p>
+    <div class="shrink">
+      <div class="shrink-side">
+        <span class="tag old">Before</span>
+        <div class="row2">
+          <label>Pack size <input type="number" class="num" id="oldSize" value="500" min="0" step="any" /></label>
+          <label>Price (₹) <input type="number" class="num" id="oldPrice" value="50" min="0" step="any" /></label>
+        </div>
+      </div>
+      <div class="shrink-side">
+        <span class="tag new">Now</span>
+        <div class="row2">
+          <label>Pack size <input type="number" class="num" id="newSize" value="450" min="0" step="any" /></label>
+          <label>Price (₹) <input type="number" class="num" id="newPrice" value="50" min="0" step="any" /></label>
+        </div>
+      </div>
+    </div>
+    <div id="shrinkOut" class="verdict"></div>
+  </section>
+
+  <p class="foot">Everything is calculated in your browser. No account, no server, nothing leaves the page.</p>
+</div>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
