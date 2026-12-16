@@ -1,0 +1,17 @@
+{
+  "name": "Paisa Vasool",
+  "short_name": "Paisa Vasool",
+  "description": "Two packs on one shelf. Turns every sticker and every offer into a price per 100 g, so you can see which pack is actually worth your money.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f0f0d",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

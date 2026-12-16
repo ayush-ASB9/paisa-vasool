@@ -13,12 +13,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /* A one-screen shell around the Paisa Vasool web app.
-   Everything is the same page as the website; this just gives it a launcher icon,
-   no browser bars, and a working photo picker for the "scan the pack" buttons
+   The page is bundled in assets/site, so the app runs with no internet at all:
+   both packs, offers, verdict and share links are all local. Only the camera scan
+   needs a connection, to fetch the OCR engine the first time.
+   This also gives it a launcher icon, no browser bars, and a working photo picker
    (a plain WebView ignores <input type="file"> unless you answer onShowFileChooser). */
 public class MainActivity extends Activity {
 
-    private static final String START = "https://paisa-vasool-omega.vercel.app/";
+    /* The page lives inside the apk (assets/site), so the app opens with no network. */
+    private static final String START = "file:///android_asset/site/index.html";
     private static final int FILE_REQ = 41;
 
     private WebView web;
@@ -40,11 +43,13 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                String host = u.getHost();
-                if (host != null && host.endsWith("vercel.app")) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, u));
-                } catch (Exception ignored) { }
+                String scheme = u.getScheme();
+                if ("file".equals(scheme)) return false;
+                if ("http".equals(scheme) || "https".equals(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (Exception ignored) { }
+                }
                 return true;
             }
         });

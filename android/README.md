@@ -1,16 +1,24 @@
 # The Android app
 
-`paisa-vasool.apk` is a 17 KB shell around the same web page. It loads
-https://paisa-vasool-omega.vercel.app/, with no browser bars, as a launcher icon,
-and with the photo picker wired up so "scan the pack" works inside it.
+`paisa-vasool.apk` is a 70 KB app that carries the whole page inside it
+(`assets/site/`), so it opens and calculates with no internet at all. No Vercel
+link, no DNS, no browser bars, launcher icon, and the photo picker is wired up so
+"scan the pack" opens the gallery.
 
+- offline: both packs, offers, verdict, presets, share links, copy summary. The
+  two webfonts fall back to system fonts when offline.
+- online only: the camera scan, which fetches the OCR engine (~11 MB) from a CDN
+  the first time you tap it.
 - min Android 7.0 (API 24), target 34, permission: internet only
+- versionCode 2 / versionName 1.1 (replaces the 1.0 shell that loaded the Vercel URL)
 - signed with the test key in this folder (`paisa.keystore`, alias `paisa`, password `paisa123`).
   Keep this keystore to ship an update: Android only installs an update signed with the same key.
 - built without Gradle: JDK 17, Android SDK build-tools 34.0.0 + platform android-34, then
-  `aapt2 compile`, `aapt2 link`, `javac`, `d8`, `zipalign`, `apksigner`.
+  `aapt2 compile`, `aapt2 link -A assets`, `javac`, `d8`, `zipalign`, `apksigner`.
 
-Source: `MainActivity.java`, `AndroidManifest.xml`, `res/`. It has to be rebuilt if the start URL changes.
+Source: `MainActivity.java`, `AndroidManifest.xml`, `res/`, `assets/site/` (a copy of the
+web files). If the web files change, copy them into `assets/site/` again and rebuild, or the
+apk keeps the older page.
 
 You usually do not need the APK at all: once the site is deployed, Chrome on Android offers
 "Install app" / "Add to Home screen" for the PWA (manifest + service worker in the web folder),
