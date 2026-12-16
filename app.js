@@ -349,6 +349,59 @@
     return ocrWorker;
   }
 
+  /* photos off a phone are big, posters off the web are tiny. Blow the small
+     ones up (Tesseract hates 200px text) and drop the colour, which it likes. */
+  function prepImage(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        var scale = Math.max(1, Math.min(8, Math.ceil(1600 / Math.max(w || 1, h || 1))));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(w * scale);
+        cv.height = Math.round(h * scale);
+        var ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        try {
+          var im = ctx.getImageData(0, 0, cv.width, cv.height);
+          var d = im.data;
+          for (var i = 0; i < d.length; i += 4) {
+            var g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            d[i] = d[i + 1] = d[i + 2] = g;
+          }
+          ctx.putImageData(im, 0, 0);
+        } catch (e) { /* leave it in colour if the pixels will not read back */ }
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (blob) { resolve(blob || file); }, 'image/png');
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  /* a slab of printed text reads best with the default layout, words scattered
+     over a poster read best in sparse mode, so run the second pass only when
+     the first came back empty. */
+  function readPhoto(file) {
+    return prepImage(file).then(function (blob) {
+      return getWorker().then(function (w) {
+        return w.setParameters({ tessedit_pageseg_mode: '6' })
+          .then(function () { return w.recognize(blob); })
+          .then(function (res) {
+            var first = readPack(res && res.data && res.data.text);
+            if (first.size || first.price || first.offer) return first;
+            return w.setParameters({ tessedit_pageseg_mode: '11' })
+              .then(function () { return w.recognize(blob); })
+              .then(function (r2) { return readPack(r2 && r2.data && r2.data.text); });
+          });
+      });
+    });
+  }
+
   /* pull the two numbers that matter out of whatever the camera saw */
   function readPack(raw) {
     var t = ' ' + String(raw || '').toUpperCase().replace(/\|/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -371,32 +424,62 @@
     }
 
     var offer = null;
-    var bx = /BUY\s*([0-9])\s*GET\s*([0-9])\s*FREE/.exec(t);
+    var sizeKnown = size !== null;
+    var priceKnown = price !== null;
+    var num = function (x) { return /^ONE$/i.test(x) ? 1 : parseInt(x, 10); };
+    /* posters say BUY 1 GET 1, packets say BUY 2 GET 1 FREE, shops say 1+1 */
+    var bx = /BUY\s*([0-9]|ONE)\s*(?:GET\s*)?([0-9]|ONE)\b/.exec(t) ||
+             /\b([0-9])\s*\+\s*([0-9])\b\s*(?:FREE|OFFER|SCHEME|COMBO)/.exec(t);
     if (bx) {
-      offer = { type: 'bxgy', buyX: parseInt(bx[1], 10) || 2, getY: parseInt(bx[2], 10) || 1 };
-    } else {
-      var pc = /([0-9]{1,2})\s*%\s*(?:OFF|DISCOUNT)/.exec(t);
-      if (pc) offer = { type: 'pct', pct: parseInt(pc[1], 10) };
+      var bX = num(bx[1]);
+      var gY = num(bx[2]);
+      if (bX >= 1 && bX <= 9 && gY >= 1 && gY <= 9) offer = { type: 'bxgy', buyX: bX, getY: gY };
+    }
+    if (!offer) {
+      /* OCR turns OFF into 0FF, OFE, (FF, FF... do not trust the word, trust
+         that some offer word is on the board and take the % next to it */
+      var words = /(0FF|OFF|OFE|0FE|DISCOUNT|SAVE|FLAT|MELA)/;
+      var pc = /([0-9]{1,2})\s*%/.exec(t);
+      if (pc) {
+        var v = parseInt(pc[1], 10);
+        if (v >= 1 && v <= 99 && (words.test(t) || (!sizeKnown && !priceKnown))) {
+          offer = { type: 'pct', pct: v };
+        }
+      }
+    }
+
+    /* a pack prints "Net Wt.: 5000 g" and OCR reads the g as a random glyph
+       often enough that the weight is worth finding without its unit */
+    if (!size) {
+      var sm2 = /(?:NET\s*W(?:T|EIGHT)|CONTENTS?|VOLUME)\s*[:.]*\s*([0-9]+(?:[.,][0-9]+)?)/.exec(t);
+      if (sm2) {
+        var v2 = parseFloat(sm2[1].replace(',', '.'));
+        if (v2 >= 20 && v2 <= 1000000) { size = v2; unit = 'g'; }
+        else if (v2 > 0 && v2 < 20) { size = v2 * 1000; unit = 'g'; }
+      }
     }
 
     if (price !== null && !(price >= 1 && price <= 1000000)) price = null;
     if (size !== null && !(size > 0 && size <= 1000000)) size = null;
-    if (!price || !size) {
-      var loose = t.match(/[0-9]+(?:\.[0-9]{1,2})?/g) || [];
-      for (var i = 0; i < loose.length && !price; i++) {
-        var v = parseFloat(loose[i]);
+    if (!price && (size || /(?:PRICE|MRP|M\.R\.P|RATE|COST|RS\.|INR|\u20B9)/.test(t))) {
+      var loose = /(?:^|[^0-9.])([0-9]{2,6}(?:\.[0-9]{1,2})?)(?![0-9%])/g;
+      var hit;
+      while ((hit = loose.exec(t)) && !price) {
+        var v = parseFloat(hit[1]);
         if (v >= 1 && v <= 100000) price = v;
       }
     }
-    return { price: price, size: size, unit: unit, offer: offer, firm: !!pm };
+    return { price: price, size: size, unit: unit, offer: offer, firm: !!pm,
+      words: (t.match(/[A-Z]{3,}/g) || []).length };
   }
 
   /* one pack can need two or three photos: the front, the MRP box, the offer
      board. Take what each one gave and keep the best of it. */
   function mergeReads(list) {
-    var out = { price: null, size: null, unit: null, offer: null, firm: false };
+    var out = { price: null, size: null, unit: null, offer: null, firm: false, words: 0 };
     list.forEach(function (r) {
       if (!r) return;
+      if (r.words > out.words) out.words = r.words;
       if (r.price && (!out.price || (r.firm && !out.firm))) {
         out.price = r.price;
         out.firm = r.firm;
@@ -436,9 +519,7 @@
                   Math.round((m.progress || 0) * 100) + '%';
               }
             };
-            return getWorker()
-              .then(function (w) { return w.recognize(file); })
-              .then(function (res) { reads.push(readPack(res && res.data && res.data.text)); });
+            return readPhoto(file).then(function (r) { reads.push(r); });
           });
         });
 
@@ -474,12 +555,20 @@
           if (filled.length) {
             photoCount[side] += files.length;
             var n = photoCount[side];
+            var missing = [];
+            if (!m.size) missing.push('size');
+            if (!m.price) missing.push('price');
             wrap.classList.add('done');
-            txt.textContent = filled.slice(0, 2).join(' · ') + ' · ' + n + (n === 1 ? ' photo' : ' photos');
-            wrap.setAttribute('title', 'Read from ' + n + ' photo' + (n === 1 ? '' : 's') + '. Tap to add another.');
+            txt.textContent = filled.slice(0, 2).join(' · ') + ' · ' + n + (n === 1 ? ' photo' : ' photos') +
+              (missing.length ? ' · no ' + missing.join(' or ') + ' on it' : '');
+            wrap.setAttribute('title', 'Read from ' + n + ' photo' + (n === 1 ? '' : 's') +
+              (missing.length ? '. This one had no ' + missing.join(' or ') + '.' : '.') + ' Tap to add more.');
+          } else if (m.words >= 2) {
+            txt.textContent = 'Read the words, no price or weight · try again';
+            toast('No MRP and no pack size in this photo. Point at the small printed block.');
           } else {
             txt.textContent = 'Could not read it · tap to try again';
-            toast('Nothing readable in that photo, type it in');
+            toast('Nothing readable. Get closer to the printed MRP and the weight.');
           }
           input.value = '';
         }).catch(function (err) {
@@ -594,14 +683,68 @@
     toast('Cleared');
   }
 
+  /* ---------- typing a pack size ----------
+     nobody thinks in grams: "1 kg", "1.5 kg", "2 L", "500 g", "₹520" all go in
+     the same box, and what lands in the field is the number the maths wants. */
+
+  var UNIT_WORDS = {
+    kg: ['g', 1000], kgs: ['g', 1000], kilo: ['g', 1000], kilos: ['g', 1000],
+    kilogram: ['g', 1000], kilograms: ['g', 1000],
+    g: ['g', 1], gm: ['g', 1], gms: ['g', 1], gram: ['g', 1], grams: ['g', 1],
+    l: ['ml', 1000], ltr: ['ml', 1000], ltrs: ['ml', 1000], litre: ['ml', 1000],
+    litres: ['ml', 1000], liter: ['ml', 1000], liters: ['ml', 1000],
+    ml: ['ml', 1], mls: ['ml', 1],
+    pc: ['pc', 1], pcs: ['pc', 1], piece: ['pc', 1], pieces: ['pc', 1],
+    nos: ['pc', 1], no: ['pc', 1], n: ['pc', 1]
+  };
+
+  function tidy(el, hard) {
+    var k = el.getAttribute && el.getAttribute('data-k');
+    if (k !== 'size' && k !== 'mrp') return;
+    var raw = String(el.value || '').replace(/\s+/g, '').replace(/\u20B9/g, '');
+    if (!raw) return;
+
+    if (k === 'mrp') {
+      var clean = raw.replace(/^rs\.?|^inr/i, '').replace(/\/-$|-+$/, '').replace(/,/g, '.');
+      var keep = /^[0-9]*\.?[0-9]*/.exec(clean);
+      var outP = keep ? keep[0] : '';
+      if (outP !== el.value) el.value = outP;
+      return;
+    }
+
+    var m = /^([0-9]+(?:[.,][0-9]+)?)([a-zA-Z]+)?$/.exec(raw);
+    if (!m) {
+      var digits = raw.replace(/[^0-9.,]/g, '').replace(/,/g, '.');
+      if (digits && digits !== el.value) el.value = digits;
+      return;
+    }
+    var n = parseFloat(m[1].replace(',', '.'));
+    var u = m[2] ? m[2].toLowerCase() : '';
+    if (!u) { if (el.value !== m[1]) el.value = m[1]; return; }
+
+    var map = UNIT_WORDS[u];
+    if (!map) {
+      if (hard) el.value = m[1];
+      return;
+    }
+    el.value = String(Math.round(n * map[1] * 1000) / 1000);
+    var box = el.closest('.offer');
+    if (box) {
+      var sel = $('[data-k="unit"]', box);
+      if (sel) sel.value = map[0];
+    }
+  }
+
   /* ---------- wiring ---------- */
   document.addEventListener('input', function (e) {
     if (!e.target.closest('.shell')) return;
+    tidy(e.target, false);
     render();
     save();
   });
   document.addEventListener('change', function (e) {
     if (!e.target.closest('.shell')) return;
+    tidy(e.target, true);
     render();
     save();
   });

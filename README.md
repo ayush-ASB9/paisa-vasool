@@ -12,6 +12,8 @@ Paisa Vasool takes the price and the pack size off both packets and turns them i
 2. **The verdict.** A yellow shelf tag: which pack wins, the price per 100 g, how much less you pay, and a two-bar comparison. The losing pack gets a red **MEHENGA** stamp.
 3. **Scan a pack with the camera.** Tap *Scan pack A*, shoot the front panel, and if the offer is on a separate board, shoot that too. Up to four photos per pack, all read together. The fields are filled in and you can correct them.
 
+The pack box takes whatever is printed on the pack: `1000`, `1 kg`, `1.5 kg`, `750g`, `2 L`, `500 ml`. Type a unit and it switches the dropdown and converts for you (1 kg becomes 1000 g, 2 L becomes 2000 ml). Prices take `120`, `₹120` or `520/-`.
+
 ## The camera works with no key and no server
 
 The OCR engine is [Tesseract.js](https://github.com/naptha/tesseract.js), which is Tesseract compiled to WebAssembly. It downloads into the browser once (about 11 MB for the English model, then it is cached) and runs on the phone itself.

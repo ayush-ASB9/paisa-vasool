@@ -379,7 +379,8 @@ input.name:focus {
   background: #fff8cc;
 }
 
-.combo { display: flex; align-items: baseline; gap: 6px; }
+.combo { display: flex; align-items: flex-end; gap: 6px; }
+.combo select { line-height: 1.2; }
 .combo input.num { flex: 1; min-width: 0; }
 .combo select {
   width: 62px;
