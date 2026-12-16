@@ -115,8 +115,8 @@
     if (!res.winner) {
       box.className = 'result pending';
       box.innerHTML =
-        '<p class="res-kicker">Waiting for numbers</p>' +
-        '<h3 class="res-name">' + esc(res.note || 'Fill in both packs to compare.') + '</h3>';
+        '<h3 class="res-name">' + esc(res.note || 'Fill in both packs to compare.') + '</h3>' +
+        '<p class="res-sub">Two packs, one sum. The cheaper one lands here.</p>';
       return;
     }
 
@@ -128,11 +128,11 @@
 
     box.className = 'result';
     box.innerHTML =
-      '<p class="res-kicker">Cheaper per ' + esc(w.perLabel) + '</p>' +
       '<h3 class="res-name">' + esc(win.name) + '</h3>' +
       '<p class="res-fig">' + money(w.unitPrice) + ' <em>per ' + esc(w.perLabel) + '</em></p>' +
-      '<p class="res-sub">' + pct1(res.diffPct) + '% less than ' + esc(lose.name) +
-        ', which works out to ' + money(l.unitPrice) + '. ' +
+      '<p class="res-kicker">' + pct1(res.diffPct) + '% cheaper</p>' +
+      '<p class="res-sub">' + esc(lose.name) + ' works out to ' + money(l.unitPrice) +
+        ' per ' + esc(l.perLabel) + '. ' +
         (Math.round(parseFloat(A.qty) || 1) !== Math.round(parseFloat(B.qty) || 1)
           ? 'You are buying a different number of packs, so only the unit price is comparable.'
           : 'Same quantity of product either way.') +

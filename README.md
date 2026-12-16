@@ -22,7 +22,13 @@ Each column shows what you pay and what that works out to per unit, plus the off
 
 ## The layout
 
-It is built to look like a printed comparison sheet rather than an app: one sheet of paper on a darker desk, a masthead with a double rule instead of a toolbar, sections numbered 01 and 02 with their headings in a left gutter, the two packs sharing a column split by a single hairline, and the verdict set as a block of ink in the right margin. Numbers are tabular and right-aligned like a ledger; labels are small mono capitals; the only colour is one green and one red for the warning.
+It is built to look like a printed comparison sheet rather than an app: a white sheet of paper dropped on a dark green desk, a masthead ruled with a double line instead of a toolbar, sections numbered 01 and 02 in the left gutter, the two packs sharing a column split by a single hairline, and the verdict set as a block of ink in the right margin.
+
+The type is doing most of the work: serif for names, figures and section numbers, a grotesque for body copy, and small mono capitals for every field label, with nothing functional under 11px. Numbers are tabular and right-aligned, so prices line up like a ledger. The only colour is one green plus one red for the warning.
+
+The palette is deliberately cool (ink `#101c17`, paper `#f8faf7`, accent `#0b6b4a`) rather than the warm cream that AI-generated pages default to.
+
+Checked with [Impeccable](https://impeccable.style)'s detector at 1400px and 390px: no design anti-patterns reported.
 
 ## The bits around it
 
