@@ -1,3 +1,11 @@
-node_modules/
-.DS_Store
 dist/
+# scratch copies used for a deploy from this folder
+r1/
+r2/
+p1/
+p2/
+d1/
+d2/
+o1/
+o2/
+out/
