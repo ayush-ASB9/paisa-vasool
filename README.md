@@ -6,7 +6,7 @@ One page, no framework, no login, no server. Everything is calculated in the bro
 
 ## What it does
 
-**1. Two offers, same shelf.** Put each pack in its own column: pack size, sticker price, how many you are buying, and the offer. The tool turns every offer into a price per 100 g (or per piece), so a "50% off" tag can be compared with "buy 2 get 1 free" honestly.
+**1. Two packs, same shelf.** Put each pack in its own column: pack size, sticker price, how many you are buying, and the offer. The tool turns every offer into a price per 100 g (or per 100 ml, or per piece), so a "50% off" tag can be compared honestly with "buy 2 get 1 free".
 
 Offers it understands:
 
@@ -16,11 +16,21 @@ Offers it understands:
 - buy X get Y free
 - % off the 2nd item
 
+Each column shows what you pay and what that works out to per unit, plus the offer written back as a flat discount ("buy 2 get 1 free = 33.3% off").
+
 **2. Same price, smaller pack.** The quiet trick. Enter the old pack and price, then the new pack and price. It reports how much the pack shrank and how much more you now pay per 100 g. This is shrinkflation, and Indian shelves are full of it (500 g to 450 g at the same ₹50 is an 11.1% rise).
+
+## The bits around it
+
+- **Typical shelves** — Rice, Atta, Milk, Oil, Detergent, Biscuits fill both columns with realistic pack sizes and prices, so the page is useful in one tap. The Detergent shelf is the good one: a 1 kg pack on "buy 2 get 1 free" beats the 4 kg pack.
+- **Verdict rail** — the darker card on the right (on top on a phone) names the cheaper pack, the price per unit, how much less it is, and a two-bar comparison.
+- **Copy link** — the whole page state goes into the URL (`#s=…`), so a comparison can be shared or reopened later.
+- **Copy summary** — a plain-text version of the comparison, for pasting into homework or a chat.
+- **Autosave** — whatever you last typed is restored next time (localStorage, never sent anywhere).
 
 ## Things it teaches
 
-- **A discount is only real when it is measured per unit.** Big pack beats small pack, but a big pack with no offer can lose to a small pack with 30% off. That is the whole trick of shelf placement.
+- **A discount is only real when it is measured per unit.** A big pack usually beats a small pack, but a big pack with no offer can lose to a small pack with 30% off. That is the whole trick of shelf placement.
 - **Offers are not the number printed on them.** Buy 2 get 1 free sounds like 50% off but it is 33.3%, because you pay for 2 of every 3.
 - **"50% off the 2nd item" is 25% off the pair.**
 - **Shrinkflation:** the price can stay the same and still be a price rise.
@@ -28,13 +38,13 @@ Offers it understands:
 
 ## Files
 
-```
-index.html      the page
-styles.css      design
-app.js          the UI, live recalculation on every keystroke
-calc.js         all the maths, no DOM, tested in node
-test/deal.test.js
-```
+| file | what it is |
+| --- | --- |
+| `index.html` | the page (logo is an inline SVG, no image files) |
+| `styles.css` | paper/ink theme, editorial type, phone layout |
+| `app.js` | the UI: presets, live recalculation, share link, summary, autosave |
+| `calc.js` | all the maths, no DOM, tested in node |
+| `test/deal.test.js` | 25 checks |
 
 ## Run it
 
@@ -51,16 +61,16 @@ node test/deal.test.js
 ## Put it on Vercel
 
 1. Push this folder to a GitHub repo.
-2. vercel.com, Add New, Project, import the repo.
+2. vercel.com → Add New → Project → import the repo.
 3. Framework preset: **Other**. Build command: empty. Output directory: empty.
 4. Deploy.
 
-No environment variables, no database, no API keys.
+No environment variables, no database, no API keys, no AI.
 
 ## What to say when you present it
 
-Objective: help a shopper work out which pack is worth it, and see through an offer.
+**Objective:** help a shopper work out which pack is worth it, and see through an offer.
 
-One thing to demo: press **Load an example**, then change the rice from 5 kg to 2 kg and watch the verdict flip. Or switch Offer B from "buy X get Y free" to "% off" with 33 and watch the price go back to exactly the same.
+**One thing to demo:** click **Detergent**. The 1 kg pack looks like the expensive one, but with "buy 2 get 1 free" it is ₹14 per 100 g against ₹16 for the 4 kg pack, so the small pack wins. Then change the 1 kg offer to "no offer" and watch the verdict flip back.
 
-One limitation to mention: the tool assumes offers apply to whole packs, and it ignores shelf-life, so buying 15 kg of rice is only smart if you will eat it. A real store app also has wastage and storage costs.
+**One limitation to mention:** the tool assumes offers apply to whole packs, and it ignores shelf life, so buying 15 kg of rice is only smart if you will eat it. A real store app also has wastage and storage costs.

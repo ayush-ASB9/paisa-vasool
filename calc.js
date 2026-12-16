@@ -57,6 +57,21 @@
   }
 
   /* The same offer written as a plain % off the sticker price. */
+  /* The offer written the way the shelf writes it. */
+  function offerLabel(o) {
+    function trim(n) { return String(Math.round(n * 100) / 100); }
+    var type = o.type || 'none';
+    if (type === 'pct') return trim(num(o.pct)) + '% off';
+    if (type === 'flat') return '₹' + trim(num(o.flat)) + ' off the bill';
+    if (type === 'bxgy') {
+      var gy = Math.round(num(o.getY));
+      if (!gy) return 'full price';
+      return 'buy ' + Math.round(num(o.buyX) || 1) + ' get ' + gy + ' free';
+    }
+    if (type === 'second') return trim(num(o.secondPct)) + '% off the 2nd item';
+    return 'full price';
+  }
+
   function equivalentDiscount(o) {
     var mrp = num(o.mrp), qty = qtyOf(o.qty);
     if (!mrp || !qty) return 0;
@@ -134,6 +149,7 @@
   var api = {
     offerTotal: offerTotal,
     equivalentDiscount: equivalentDiscount,
+    offerLabel: offerLabel,
     unitPrice: unitPrice,
     summarise: summarise,
     compare: compare,
