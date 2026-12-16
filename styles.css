@@ -436,6 +436,14 @@ input.name:focus {
   padding: 4px 7px;
 }
 .offer-out .deal.muted { background: var(--grey); color: var(--mute); }
+.offer-out .hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--red);
+  text-wrap: pretty;
+}
 
 /* the shelf edge under the two packs */
 .shelf-edge {

@@ -72,6 +72,33 @@
     return 'full price';
   }
 
+  /* An offer can be selected but not yet in effect: "buy 2 get 1 free" needs
+     three packs in the basket, "% off the 2nd item" needs two. Say it. */
+  function offerHint(o) {
+    var type = o.type || 'none';
+    var qty = qtyOf(o.qty);
+    if (type === 'bxgy') {
+      var bx = Math.max(1, Math.round(num(o.buyX) || 1));
+      var gy = Math.max(0, Math.round(num(o.getY) || 0));
+      if (!gy) return '';
+      var group = bx + gy;
+      if (qty < group) {
+        return 'needs ' + group + ' packs (' + bx + ' paid + ' + gy + ' free) before it applies';
+      }
+      if (qty % group !== 0) {
+        var free = Math.floor(qty / group) * gy;
+        return free === 1 ? 'only 1 free pack at this quantity' : 'only ' + free + ' free packs at this quantity';
+      }
+      return '';
+    }
+    if (type === 'second') {
+      if (qty < 2) return 'needs 2 packs before it applies';
+      if (qty % 2 !== 0) return 'the odd pack is full price';
+      return '';
+    }
+    return '';
+  }
+
   function equivalentDiscount(o) {
     var mrp = num(o.mrp), qty = qtyOf(o.qty);
     if (!mrp || !qty) return 0;
@@ -117,33 +144,13 @@
     var low = Math.min(A.unitPrice, B.unitPrice);
     var high = Math.max(A.unitPrice, B.unitPrice);
     out.winner = cheaper;
-    out.diffPct = (high - low) / low * 100;
+    /* share of the DEARER price you save, which is what "% cheaper" means */
+    out.diffPct = (high - low) / high * 100;
     if (out.diffPct < 0.05) {
       out.winner = null;
       out.note = 'Both work out to the same price per ' + A.perLabel + '.';
     }
     return out;
-  }
-
-  /* Same product, same price, smaller pack. */
-  function shrinkflation(p) {
-    var oldSize = num(p.oldSize), oldPrice = num(p.oldPrice);
-    var newSize = num(p.newSize), newPrice = num(p.newPrice);
-    if (!oldSize || !newSize) return null;
-
-    var oldPer = oldPrice ? oldPrice / oldSize : 0;
-    var newPer = newPrice ? newPrice / newSize : 0;
-    var sizeChange = (newSize - oldSize) / oldSize * 100;
-    var priceChange = oldPer && newPer ? (newPer - oldPer) / oldPer * 100 : 0;
-
-    return {
-      sizeChange: sizeChange,
-      priceChange: priceChange,
-      oldPer: oldPer,
-      newPer: newPer,
-      less: sizeChange < 0,
-      samePrice: oldPrice > 0 && newPrice > 0 && Math.abs(newPrice - oldPrice) < 0.005
-    };
   }
 
   var api = {
@@ -153,7 +160,7 @@
     unitPrice: unitPrice,
     summarise: summarise,
     compare: compare,
-    shrinkflation: shrinkflation,
+    offerHint: offerHint,
     money: money,
     pct1: pct1,
     UNITS: UNITS
