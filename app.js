@@ -477,7 +477,6 @@
             wrap.classList.add('done');
             txt.textContent = filled.slice(0, 2).join(' · ') + ' · ' + n + (n === 1 ? ' photo' : ' photos');
             wrap.setAttribute('title', 'Read from ' + n + ' photo' + (n === 1 ? '' : 's') + '. Tap to add another.');
-            toast('Filled from the packet, check the numbers');
           } else {
             txt.textContent = 'Could not read it · tap to try again';
             toast('Nothing readable in that photo, type it in');
