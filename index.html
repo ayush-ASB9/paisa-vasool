@@ -7,6 +7,10 @@
 <meta name="description" content="Two packs on one shelf. Paisa Vasool turns every sticker and every offer into a price per 100 g, so you can see which one is actually worth your money." />
 <meta name="theme-color" content="#0f0f0d" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230f0f0d'/><rect x='4' y='4' width='24' height='24' fill='%23ffd400'/><text x='16' y='23.5' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-size='19' font-weight='bold' fill='%230f0f0d'>%E2%82%B9</text></svg>" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Paisa Vasool" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -32,7 +36,15 @@
   <div class="price-rail-in">
     <span>Price per 100 g</span>
     <span>Shop offers</span>
-    <span class="rail-right">No login &middot; Works offline</span>
+    <span class="rail-right">No login &middot; Nothing uploaded</span>
+  </div>
+</div>
+
+<div class="app-strip" id="appStrip">
+  <div class="app-strip-in">
+    <span class="app-tag">Offline app</span>
+    <p class="app-copy">The same thing as this page, packed as an Android app. It opens with no internet at all.<span>APK &middot; Android 7 or newer &middot; nothing uploaded</span></p>
+    <a class="app-dl" href="android/paisa-vasool.apk" download="paisa-vasool.apk">Download for Android</a>
   </div>
 </div>
 
@@ -194,8 +206,8 @@
 
   </main>
 
-  <aside class="rail" aria-live="polite">
-    <div class="result" id="result"></div>
+  <aside class="rail">
+    <div class="result" id="result" aria-live="polite" aria-atomic="true"></div>
     <div class="rail-actions">
       <button class="btn" id="share" type="button">Copy link</button>
       <button class="btn" id="copy" type="button">Copy summary</button>

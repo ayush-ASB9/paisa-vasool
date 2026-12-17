@@ -36,7 +36,7 @@ let c = D.compare(
   { mrp: 520, qty: 1, size: 5000, unit: 'g', type: 'none' }
 );
 eq('big pack wins', c.winner === 'b' ? 1 : 0, 1);
-eq('it is 15.4% cheaper', c.diffPct, 15.38);
+eq('it is 13.3% cheaper, the share of the dearer price', c.diffPct, 13.33);
 
 c = D.compare(
   { mrp: 120, qty: 1, size: 1000, unit: 'g', type: 'pct', pct: 30 },
@@ -50,13 +50,20 @@ c = D.compare(
 );
 eq('different units are refused', c.note.indexOf('different units') >= 0 ? 1 : 0, 1);
 
-console.log('same price, smaller pack');
-let s = D.shrinkflation({ oldSize: 500, oldPrice: 50, newSize: 450, newPrice: 50 });
-eq('size fell 10%', s.sizeChange, -10);
-eq('cost per gram rose 11.1%', s.priceChange, 11.111);
-eq('it is the same sticker price', s.samePrice ? 1 : 0, 1);
-s = D.shrinkflation({ oldSize: 1000, oldPrice: 100, newSize: 1000, newPrice: 120 });
-eq('same pack, price up 20%', s.priceChange, 20);
+console.log('offers that are waiting for more packs');
+let hint = D.offerHint({ type: 'bxgy', buyX: 2, getY: 1, qty: 1 });
+eq('bxgy at qty 1 says how many packs it needs', hint.indexOf('3 packs') >= 0 ? 1 : 0, 1);
+eq('bxgy at qty 3 applies', D.offerHint({ type: 'bxgy', buyX: 2, getY: 1, qty: 3 }), '');
+eq('bxgy at qty 4 says only one is free', D.offerHint({ type: 'bxgy', buyX: 2, getY: 1, qty: 4 }).indexOf('only 1 free') >= 0 ? 1 : 0, 1);
+eq('second item at qty 1 needs two', D.offerHint({ type: 'second', secondPct: 50, qty: 1 }).indexOf('2 packs') >= 0 ? 1 : 0, 1);
+eq('second item at qty 2 applies', D.offerHint({ type: 'second', secondPct: 50, qty: 2 }), '');
+eq('a plain discount always applies', D.offerHint({ type: 'pct', pct: 30, qty: 1 }), '');
+
+c = D.compare(
+  { mrp: 100, qty: 1, size: 1000, unit: 'g', type: 'none' },
+  { mrp: 100, qty: 1, size: 1000, unit: 'g', type: 'none' }
+);
+eq('same price is a draw', c.winner, null);
 
 console.log('');
 console.log(pass + ' checks passed' + (fail ? ', ' + fail + ' FAILED' : ''));

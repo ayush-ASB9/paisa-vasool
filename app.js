@@ -97,6 +97,8 @@
     } else {
       html += '<span class="deal muted">' + esc(label) + '</span>';
     }
+    var hint = Deal.offerHint(o);
+    if (hint) html += '<span class="hint">' + esc(hint) + '</span>';
     out.innerHTML = html;
   }
 
@@ -109,11 +111,9 @@
       '</div>';
   }
 
-  /* "15.4% cheaper", or "2.9x cheaper" once the gap passes 100% */
+  /* "13.3% cheaper": the share of the dearer price you do not pay */
   function gapLabel(p) {
-    if (p < 100) return pct1(p) + '% cheaper';
-    var m = Math.round((1 + p / 100) * 10) / 10;
-    return m + 'x cheaper';
+    return pct1(p) + '% cheaper';
   }
 
   /* compact verdict bar, pinned to the top of the screen on phones */
@@ -192,63 +192,6 @@
       '</div>';
   }
 
-  /* ---------- shrinkflation ---------- */
-  function shrinkFields() {
-    var ids = ['oldSize', 'oldPrice', 'newSize', 'newPrice'];
-    var els = ids.map(function (id) { return $('#' + id); });
-    if (els.some(function (e) { return !e; })) return null;
-    return { el: els, vals: els.map(function (e) { return e.value; }) };
-  }
-
-  function setShrink(vals) {
-    ['oldSize', 'oldPrice', 'newSize', 'newPrice'].forEach(function (id, i) {
-      var el = $('#' + id);
-      if (el && vals && vals[i] !== undefined && vals[i] !== null) el.value = vals[i];
-    });
-  }
-
-  function renderShrink() {
-    var out = $('#shrinkOut');
-    if (!out) return;
-    out.className = 'callout';
-
-    var f = shrinkFields();
-    if (!f) return;
-    var s = Deal.shrinkflation({
-      oldSize: f.vals[0],
-      oldPrice: f.vals[1],
-      newSize: f.vals[2],
-      newPrice: f.vals[3]
-    });
-
-    if (!s) {
-      out.innerHTML = 'Enter both pack sizes.';
-      return;
-    }
-
-    var parts = [];
-    if (s.samePrice && s.less) {
-      out.className = 'callout warn';
-      parts.push('<b>The price did not change, but the pack shrank by ' + pct1(Math.abs(s.sizeChange)) + '%.</b>');
-      parts.push('You now pay ' + pct1(s.priceChange) + '% more per gram of product.');
-    } else if (s.priceChange > 0.05) {
-      parts.push('<b>The product got ' + pct1(s.priceChange) + '% dearer per unit.</b>');
-      if (s.less) parts.push('Part of that is a smaller pack: ' + pct1(Math.abs(s.sizeChange)) + '% less product.');
-      else if (s.sizeChange > 0.05) parts.push('The pack got ' + pct1(s.sizeChange) + '% bigger, which softens it.');
-    } else if (s.priceChange < -0.05) {
-      parts.push('<b>You are paying ' + pct1(Math.abs(s.priceChange)) + '% less per unit.</b> That is a real price cut.');
-    } else {
-      parts.push('Nothing changed: the price per unit is the same.');
-    }
-
-    if (s.oldPer && s.newPer) {
-      parts.push('<span class="line2">' + money(s.oldPer * 100) + ' per 100 g before, ' +
-        money(s.newPer * 100) + ' per 100 g now.</span>');
-    }
-
-    out.innerHTML = parts.join(' ');
-  }
-
   /* ---------- one render pass ---------- */
   function render() {
     syncExtras();
@@ -261,13 +204,11 @@
     var A = readOffer('a');
     var B = readOffer('b');
     renderResult(A, B, Deal.compare(A, B));
-    renderShrink();
   }
 
   /* ---------- state: save, restore, share ---------- */
   function compact() {
-    var f = shrinkFields();
-    var out = { o: f ? f.vals : [] };
+    var out = {};
     SIDES.forEach(function (side) {
       var o = readOffer(side);
       out[side] = SHARE.map(function (k) { return o[k]; });
@@ -284,7 +225,6 @@
       SHARE.forEach(function (k, i) { data[k] = arr[i]; });
       setOffer(side, data);
     });
-    if (Array.isArray(s.o)) setShrink(s.o);
     return true;
   }
 
@@ -652,16 +592,6 @@
       lines.push(res.note);
     }
 
-    var sf = shrinkFields();
-    var s = sf ? Deal.shrinkflation({
-      oldSize: sf.vals[0], oldPrice: sf.vals[1],
-      newSize: sf.vals[2], newPrice: sf.vals[3]
-    }) : null;
-    if (s && s.oldPer && s.newPer) {
-      lines.push('Shrinkflation check: ' + money(s.oldPer * 100) + ' per 100 g before, ' +
-        money(s.newPer * 100) + ' now.' + (s.priceChange > 0.05 ? ' That is ' + pct1(s.priceChange) + '% more per unit.' : ''));
-    }
-
     return lines.join('\n');
   }
 
@@ -670,14 +600,12 @@
     if (!p) return;
     setOffer('a', p.a);
     setOffer('b', p.b);
-    setShrink([500, 50, 450, 50]);
     render();
     save();
   }
 
   function clearAll() {
     SIDES.forEach(clearOffer);
-    setShrink(['', '', '', '']);
     render();
     save();
     toast('Cleared');
@@ -774,4 +702,19 @@
 
   restore();
   render();
+
+  /* Inside the Android app the page is already local, so the download link makes no sense. */
+  if (location.protocol === 'file:') {
+    var strip = document.getElementById('appStrip');
+    if (strip && strip.parentNode) strip.parentNode.removeChild(strip);
+  }
+
+  /* Install it once and it opens with no signal at all. This is a no-op on a
+     host that sandboxes every page (mine does), and works on a normal static
+     host like Vercel. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* sandboxed host */ });
+    });
+  }
 })();

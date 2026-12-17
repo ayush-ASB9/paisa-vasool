@@ -25,12 +25,26 @@ The OCR engine is [Tesseract.js](https://github.com/naptha/tesseract.js), which 
 
 It reads printed numbers, so it wants the MRP box and the net weight, not a crumpled packet shot in the dark. Always check what it filled in.
 
+## Install it, use it with no signal
+
+The page is a PWA: it has a web app manifest and a service worker (`sw.js`) that caches the four files it is made of, plus the two webfonts, on the first visit. After that it opens and calculates with the network completely off, which is the point, since shops have terrible signal.
+
+On a phone, open the site in Chrome and choose **Add to Home screen** (or Share → Add to Home Screen on iOS). It then launches full screen like an app.
+
+There is also a small Android app (`android/paisa-vasool.apk`, about 70 KB, Android 7+). The yellow strip at the top of the page links to it. It carries the whole page inside itself, so it needs no internet and no home-screen install; the only online part is the photo scan, which downloads the OCR engine the first time.
+
+`sw.js` is a cache-first worker, versioned by the `CACHE` constant, so bump `paisa-vasool-v2` when the files change. Requests ending in `.apk` are passed straight to the browser so a download click never gets the cached page. The OCR engine is deliberately not cached: it is about 11 MB and only needed if you scan a pack.
+
+This needs a host that serves real files (Vercel, GitHub Pages, Netlify). It does **not** work on my own host, which serves every page from a sandboxed origin, so `serviceWorker.register()` throws there and the app just carries on without offline support.
+
 ## Files
 
 - `index.html` the page
 - `styles.css` the whole look: black shelf strips, price-tag yellow, mono labels
 - `app.js` the UI, the scan flow, share links
 - `calc.js` all the maths, no DOM, tested in node
+- `sw.js` the offline cache (service worker)
+- `manifest.webmanifest` plus `icons/` so it installs to the home screen
 - `test/deal.test.js`
 
 ## Run it
