@@ -31,7 +31,9 @@ The page is a PWA: it has a web app manifest and a service worker (`sw.js`) that
 
 On a phone, open the site in Chrome and choose **Add to Home screen** (or Share → Add to Home Screen on iOS). It then launches full screen like an app.
 
-`sw.js` is a cache-first worker, versioned by the `CACHE` constant, so bump `paisa-vasool-v1` when the files change. The OCR engine is deliberately not cached: it is about 11 MB and only needed if you scan a pack.
+There is also a small Android app (`android/paisa-vasool.apk`, about 70 KB, Android 7+). The yellow strip at the top of the page links to it. It carries the whole page inside itself, so it needs no internet and no home-screen install; the only online part is the photo scan, which downloads the OCR engine the first time.
+
+`sw.js` is a cache-first worker, versioned by the `CACHE` constant, so bump `paisa-vasool-v2` when the files change. Requests ending in `.apk` are passed straight to the browser so a download click never gets the cached page. The OCR engine is deliberately not cached: it is about 11 MB and only needed if you scan a pack.
 
 This needs a host that serves real files (Vercel, GitHub Pages, Netlify). It does **not** work on my own host, which serves every page from a sandboxed origin, so `serviceWorker.register()` throws there and the app just carries on without offline support.
 

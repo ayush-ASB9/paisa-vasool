@@ -4,7 +4,7 @@
    The OCR engine is NOT cached on purpose, it is about 11 MB and only needed if
    you actually scan something. */
 
-var CACHE = 'paisa-vasool-v1';
+var CACHE = 'paisa-vasool-v2';
 
 var CORE = [
   './',
@@ -47,6 +47,10 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
 
   var url = new URL(req.url);
+
+  /* The Android app is a real file, never the page shell. Let the browser
+     handle the download itself (a download click is a navigation request). */
+  if (/\.apk$/i.test(url.pathname)) return;
 
   /* Opening the page: serve the cached shell first, so it opens instantly and
      works with no network at all. */

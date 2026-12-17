@@ -703,6 +703,12 @@
   restore();
   render();
 
+  /* Inside the Android app the page is already local, so the download link makes no sense. */
+  if (location.protocol === 'file:') {
+    var strip = document.getElementById('appStrip');
+    if (strip && strip.parentNode) strip.parentNode.removeChild(strip);
+  }
+
   /* Install it once and it opens with no signal at all. This is a no-op on a
      host that sandboxes every page (mine does), and works on a normal static
      host like Vercel. */

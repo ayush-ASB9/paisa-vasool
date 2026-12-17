@@ -10,7 +10,9 @@ link, no DNS, no browser bars, launcher icon, and the photo picker is wired up s
 - online only: the camera scan, which fetches the OCR engine (~11 MB) from a CDN
   the first time you tap it.
 - min Android 7.0 (API 24), target 34, permission: internet only
-- versionCode 2 / versionName 1.1 (replaces the 1.0 shell that loaded the Vercel URL)
+- versionCode 3 / versionName 1.2 (adds the download strip to the bundled page, hidden inside the app)
+- the site links to `android/paisa-vasool.apk` next to its own files; inside the app the page is loaded from
+  `file:///android_asset/`, so `app.js` removes that strip instead of offering to download itself
 - signed with the test key in this folder (`paisa.keystore`, alias `paisa`, password `paisa123`).
   Keep this keystore to ship an update: Android only installs an update signed with the same key.
 - built without Gradle: JDK 17, Android SDK build-tools 34.0.0 + platform android-34, then
